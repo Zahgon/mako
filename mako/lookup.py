@@ -39,11 +39,7 @@ class TemplateCollection:
         :param uri: String URI of the template to be resolved.
 
         """
-        try:
-            self.get_template(uri)
-            return True
-        except exceptions.TemplateLookupException:
-            return False
+        pass
 
     def get_template(self, uri, relativeto=None):
         """Return a :class:`.Template` object corresponding to the given
@@ -64,8 +60,7 @@ class TemplateCollection:
     def filename_to_uri(self, uri, filename):
         """Convert the given ``filename`` to a URI relative to
         this :class:`.TemplateCollection`."""
-
-        return uri
+        pass
 
     def adjust_uri(self, uri, filename):
         """Adjust the given ``uri`` based on the calling ``filename``.
@@ -79,7 +74,7 @@ class TemplateCollection:
         here.
 
         """
-        return uri
+        pass
 
 
 class TemplateLookup(TemplateCollection):
@@ -232,113 +227,29 @@ class TemplateLookup(TemplateCollection):
            the moment.
 
         """
-
-        try:
-            if self.filesystem_checks:
-                return self._check(uri, self._collection[uri])
-            else:
-                return self._collection[uri]
-        except KeyError as e:
-            u = re.sub(r"^\/+", "", uri)
-            for dir_ in self.directories:
-                # make sure the path seperators are posix - os.altsep is empty
-                # on POSIX and cannot be used.
-                dir_ = dir_.replace(os.path.sep, posixpath.sep)
-                srcfile = posixpath.normpath(posixpath.join(dir_, u))
-                if os.path.isfile(srcfile):
-                    return self._load(srcfile, uri)
-            else:
-                raise exceptions.TopLevelLookupException(
-                    "Can't locate template for uri %r" % uri
-                ) from e
+        pass
 
     def adjust_uri(self, uri, relativeto):
         """Adjust the given ``uri`` based on the given relative URI."""
-
-        key = (uri, relativeto)
-        if key in self._uri_cache:
-            return self._uri_cache[key]
-
-        if uri[0] == "/":
-            v = self._uri_cache[key] = uri
-        elif relativeto is not None:
-            v = self._uri_cache[key] = posixpath.join(
-                posixpath.dirname(relativeto), uri
-            )
-        else:
-            v = self._uri_cache[key] = "/" + uri
-        return v
+        pass
 
     def filename_to_uri(self, filename):
         """Convert the given ``filename`` to a URI relative to
         this :class:`.TemplateCollection`."""
-
-        try:
-            return self._uri_cache[filename]
-        except KeyError:
-            value = self._relativeize(filename)
-            self._uri_cache[filename] = value
-            return value
+        pass
 
     def _relativeize(self, filename):
         """Return the portion of a filename that is 'relative'
         to the directories in this lookup.
 
         """
-
-        filename = posixpath.normpath(filename)
-        for dir_ in self.directories:
-            if filename[0 : len(dir_)] == dir_:
-                return filename[len(dir_) :]
-        else:
-            return None
+        pass
 
     def _load(self, filename, uri):
-        self._mutex.acquire()
-        try:
-            try:
-                # try returning from collection one
-                # more time in case concurrent thread already loaded
-                return self._collection[uri]
-            except KeyError:
-                pass
-            try:
-                if self.modulename_callable is not None:
-                    module_filename = self.modulename_callable(filename, uri)
-                else:
-                    module_filename = None
-                self._collection[uri] = template = Template(
-                    uri=uri,
-                    filename=posixpath.normpath(filename),
-                    lookup=self,
-                    module_filename=module_filename,
-                    **self.template_args,
-                )
-                return template
-            except:
-                # if compilation fails etc, ensure
-                # template is removed from collection,
-                # re-raise
-                self._collection.pop(uri, None)
-                raise
-        finally:
-            self._mutex.release()
+        pass
 
     def _check(self, uri, template):
-        if template.filename is None:
-            return template
-
-        try:
-            template_stat = os.stat(template.filename)
-            if template.module._modified_time >= template_stat[stat.ST_MTIME]:
-                return template
-            self._collection.pop(uri, None)
-            return self._load(template.filename, uri)
-        except OSError as e:
-            self._collection.pop(uri, None)
-            raise exceptions.TemplateLookupException(
-                "Can't locate template for uri %r" % uri
-            ) from e
+        pass
 
     def put_string(self, uri, text):
         """Place a new :class:`.Template` object into this
@@ -346,9 +257,7 @@ class TemplateLookup(TemplateCollection):
         ``text``.
 
         """
-        self._collection[uri] = Template(
-            text, lookup=self, uri=uri, **self.template_args
-        )
+        pass
 
     def put_template(self, uri, template):
         """Place a new :class:`.Template` object into this
@@ -356,4 +265,4 @@ class TemplateLookup(TemplateCollection):
         :class:`.Template` object.
 
         """
-        self._collection[uri] = template
+        pass

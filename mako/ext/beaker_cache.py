@@ -42,40 +42,16 @@ class BeakerCacheImpl(CacheImpl):
         super().__init__(cache)
 
     def _get_cache(self, **kw):
-        expiretime = kw.pop("timeout", None)
-        if "dir" in kw:
-            kw["data_dir"] = kw.pop("dir")
-        elif self.cache.template.module_directory:
-            kw["data_dir"] = self.cache.template.module_directory
-
-        if "manager" in kw:
-            kw.pop("manager")
-
-        if kw.get("type") == "memcached":
-            kw["type"] = "ext:memcached"
-
-        if "region" in kw:
-            region = kw.pop("region")
-            cache = _beaker_cache.get_cache_region(self.cache.id, region, **kw)
-        else:
-            cache = _beaker_cache.get_cache(self.cache.id, **kw)
-        cache_args = {"starttime": self.cache.starttime}
-        if expiretime:
-            cache_args["expiretime"] = expiretime
-        return cache, cache_args
+        pass
 
     def get_or_create(self, key, creation_function, **kw):
-        cache, kw = self._get_cache(**kw)
-        return cache.get(key, createfunc=creation_function, **kw)
+        pass
 
     def put(self, key, value, **kw):
-        cache, kw = self._get_cache(**kw)
-        cache.put(key, value, **kw)
+        pass
 
     def get(self, key, **kw):
-        cache, kw = self._get_cache(**kw)
-        return cache.get(key, **kw)
+        pass
 
     def invalidate(self, key, **kw):
-        cache, kw = self._get_cache(**kw)
-        cache.remove_value(key, **kw)
+        pass

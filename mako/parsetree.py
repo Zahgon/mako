@@ -25,23 +25,13 @@ class Node:
 
     @property
     def exception_kwargs(self):
-        return {
-            "source": self.source,
-            "lineno": self.lineno,
-            "pos": self.pos,
-            "filename": self.filename,
-        }
+        pass
 
     def get_children(self):
-        return []
+        pass
 
     def accept_visitor(self, visitor):
-        def traverse(node):
-            for n in node.get_children():
-                n.accept_visitor(visitor)
-
-        method = getattr(visitor, "visit" + self.__class__.__name__, traverse)
-        method(self)
+        pass
 
 
 class TemplateNode(Node):
@@ -53,7 +43,7 @@ class TemplateNode(Node):
         self.page_attributes = {}
 
     def get_children(self):
-        return self.nodes
+        pass
 
     def __repr__(self):
         return "TemplateNode(%s, %r)" % (
@@ -91,25 +81,18 @@ class ControlLine(Node):
             self._undeclared_identifiers = code.undeclared_identifiers
 
     def get_children(self):
-        return self.nodes
+        pass
 
     def declared_identifiers(self):
-        return self._declared_identifiers
+        pass
 
     def undeclared_identifiers(self):
-        return self._undeclared_identifiers
+        pass
 
     def is_ternary(self, keyword):
         """return true if the given keyword is a ternary keyword
         for this ControlLine"""
-
-        cases = {
-            "if": {"else", "elif"},
-            "try": {"except", "finally"},
-            "for": {"else"},
-        }
-
-        return keyword in cases.get(self.keyword, set())
+        pass
 
     def __repr__(self):
         return "ControlLine(%r, %r, %r, %r)" % (
@@ -155,10 +138,10 @@ class Code(Node):
         self.code = ast.PythonCode(text, **self.exception_kwargs)
 
     def declared_identifiers(self):
-        return self.code.declared_identifiers
+        pass
 
     def undeclared_identifiers(self):
-        return self.code.undeclared_identifiers
+        pass
 
     def __repr__(self):
         return "Code(%r, %r, %r)" % (
@@ -198,15 +181,11 @@ class Expression(Node):
         self.code = ast.PythonCode(text, **self.exception_kwargs)
 
     def declared_identifiers(self):
-        return []
+        pass
 
     def undeclared_identifiers(self):
         # TODO: make the "filter" shortcut list configurable at parse/gen time
-        return self.code.undeclared_identifiers.union(
-            self.escapes_code.undeclared_identifiers.difference(
-                filters.DEFAULT_ESCAPES
-            )
-        ).difference(self.code.declared_identifiers)
+        pass
 
     def __repr__(self):
         return "Expression(%r, %r, %r)" % (
@@ -308,57 +287,19 @@ class Tag(Node, metaclass=_TagMeta):
         self.nodes = []
 
     def is_root(self):
-        return self.parent is None
+        pass
 
     def get_children(self):
-        return self.nodes
+        pass
 
     def _parse_attributes(self, expressions, nonexpressions):
-        undeclared_identifiers = set()
-        self.parsed_attributes = {}
-        for key in self.attributes:
-            if key in expressions:
-                expr = []
-                for x in re.compile(r"(\${(?:[^$]*?{.+|.+?)})", re.S).split(
-                    self.attributes[key]
-                ):
-                    m = re.compile(r"^\${(.+?)}$", re.S).match(x)
-                    if m:
-                        code = ast.PythonCode(
-                            m.group(1).rstrip(), **self.exception_kwargs
-                        )
-                        # we aren't discarding "declared_identifiers" here,
-                        # which we do so that list comprehension-declared
-                        # variables aren't counted.   As yet can't find a
-                        # condition that requires it here.
-                        undeclared_identifiers = undeclared_identifiers.union(
-                            code.undeclared_identifiers
-                        )
-                        expr.append("(%s)" % m.group(1))
-                    elif x:
-                        expr.append(repr(x))
-                self.parsed_attributes[key] = " + ".join(expr) or repr("")
-            elif key in nonexpressions:
-                if re.search(r"\${.+?}", self.attributes[key]):
-                    raise exceptions.CompileException(
-                        "Attribute '%s' in tag '%s' does not allow embedded "
-                        "expressions" % (key, self.keyword),
-                        **self.exception_kwargs,
-                    )
-                self.parsed_attributes[key] = repr(self.attributes[key])
-            else:
-                raise exceptions.CompileException(
-                    "Invalid attribute for tag '%s': '%s'"
-                    % (self.keyword, key),
-                    **self.exception_kwargs,
-                )
-        self.expression_undeclared_identifiers = undeclared_identifiers
+        pass
 
     def declared_identifiers(self):
-        return []
+        pass
 
     def undeclared_identifiers(self):
-        return self.expression_undeclared_identifiers
+        pass
 
     def __repr__(self):
         return "%s(%r, %s, %r, %r)" % (
@@ -387,13 +328,10 @@ class IncludeTag(Tag):
         )
 
     def declared_identifiers(self):
-        return []
+        pass
 
     def undeclared_identifiers(self):
-        identifiers = self.page_args.undeclared_identifiers.difference(
-            {"__DUMMY"}
-        ).difference(self.page_args.declared_identifiers)
-        return identifiers.union(super().undeclared_identifiers())
+        pass
 
 
 class NamespaceTag(Tag):
@@ -423,7 +361,7 @@ class NamespaceTag(Tag):
             )
 
     def declared_identifiers(self):
-        return []
+        pass
 
 
 class TextTag(Tag):
@@ -436,9 +374,7 @@ class TextTag(Tag):
         )
 
     def undeclared_identifiers(self):
-        return self.filter_args.undeclared_identifiers.difference(
-            filters.DEFAULT_ESCAPES.keys()
-        ).union(self.expression_undeclared_identifiers)
+        pass
 
 
 class DefTag(Tag):
@@ -476,32 +412,16 @@ class DefTag(Tag):
 
     @property
     def funcname(self):
-        return self.function_decl.funcname
+        pass
 
     def get_argument_expressions(self, **kw):
-        return self.function_decl.get_argument_expressions(**kw)
+        pass
 
     def declared_identifiers(self):
-        return self.function_decl.allargnames
+        pass
 
     def undeclared_identifiers(self):
-        res = []
-        for c in self.function_decl.defaults:
-            res += list(
-                ast.PythonCode(
-                    c, **self.exception_kwargs
-                ).undeclared_identifiers
-            )
-        return (
-            set(res)
-            .union(
-                self.filter_args.undeclared_identifiers.difference(
-                    filters.DEFAULT_ESCAPES.keys()
-                )
-            )
-            .union(self.expression_undeclared_identifiers)
-            .difference(self.function_decl.allargnames)
-        )
+        pass
 
 
 class BlockTag(Tag):
@@ -544,24 +464,20 @@ class BlockTag(Tag):
 
     @property
     def is_anonymous(self):
-        return self.name is None
+        pass
 
     @property
     def funcname(self):
-        return self.name or "__M_anon_%d" % (self.lineno,)
+        pass
 
     def get_argument_expressions(self, **kw):
-        return self.body_decl.get_argument_expressions(**kw)
+        pass
 
     def declared_identifiers(self):
-        return self.body_decl.allargnames
+        pass
 
     def undeclared_identifiers(self):
-        return (
-            self.filter_args.undeclared_identifiers.difference(
-                filters.DEFAULT_ESCAPES.keys()
-            )
-        ).union(self.expression_undeclared_identifiers)
+        pass
 
 
 class CallTag(Tag):
@@ -578,12 +494,10 @@ class CallTag(Tag):
         )
 
     def declared_identifiers(self):
-        return self.code.declared_identifiers.union(self.body_decl.allargnames)
+        pass
 
     def undeclared_identifiers(self):
-        return self.code.undeclared_identifiers.difference(
-            self.code.declared_identifiers
-        )
+        pass
 
 
 class CallNamespaceTag(Tag):
@@ -613,12 +527,10 @@ class CallNamespaceTag(Tag):
         )
 
     def declared_identifiers(self):
-        return self.code.declared_identifiers.union(self.body_decl.allargnames)
+        pass
 
     def undeclared_identifiers(self):
-        return self.code.undeclared_identifiers.difference(
-            self.code.declared_identifiers
-        )
+        pass
 
 
 class InheritTag(Tag):
@@ -650,4 +562,4 @@ class PageTag(Tag):
         )
 
     def declared_identifiers(self):
-        return self.body_decl.allargnames
+        pass

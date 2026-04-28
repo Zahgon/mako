@@ -73,24 +73,17 @@ class Cache:
         self.impl = self._load_impl(self.template.cache_impl)
 
     def _load_impl(self, name):
-        return _cache_plugins.load(name)(self)
+        pass
 
     def get_or_create(self, key, creation_function, **kw):
         """Retrieve a value from the cache, using the given creation function
         to generate a new value."""
-
-        return self._ctx_get_or_create(key, creation_function, None, **kw)
+        pass
 
     def _ctx_get_or_create(self, key, creation_function, context, **kw):
         """Retrieve a value from the cache, using the given creation function
         to generate a new value."""
-
-        if not self.template.cache_enabled:
-            return creation_function()
-
-        return self.impl.get_or_create(
-            key, creation_function, **self._get_cache_kw(kw, context)
-        )
+        pass
 
     def set(self, key, value, **kw):
         r"""Place a value in the cache.
@@ -100,8 +93,7 @@ class Cache:
         :param \**kw: cache configuration arguments.
 
         """
-
-        self.impl.set(key, value, **self._get_cache_kw(kw, None))
+        pass
 
     put = set
     """A synonym for :meth:`.Cache.set`.
@@ -120,7 +112,7 @@ class Cache:
          values will use that same backend.
 
         """
-        return self.impl.get(key, **self._get_cache_kw(kw, None))
+        pass
 
     def invalidate(self, key, **kw):
         r"""Invalidate a value in the cache.
@@ -132,22 +124,21 @@ class Cache:
          values will use that same backend.
 
         """
-        self.impl.invalidate(key, **self._get_cache_kw(kw, None))
+        pass
 
     def invalidate_body(self):
         """Invalidate the cached content of the "body" method for this
         template.
 
         """
-        self.invalidate("render_body", __M_defname="render_body")
+        pass
 
     def invalidate_def(self, name):
         """Invalidate the cached content of a particular ``<%def>`` within this
         template.
 
         """
-
-        self.invalidate("render_%s" % name, __M_defname="render_%s" % name)
+        pass
 
     def invalidate_closure(self, name):
         """Invalidate a nested ``<%def>`` within this template.
@@ -159,24 +150,10 @@ class Cache:
         each other.
 
         """
-
-        self.invalidate(name, __M_defname=name)
+        pass
 
     def _get_cache_kw(self, kw, context):
-        defname = kw.pop("__M_defname", None)
-        if not defname:
-            tmpl_kw = self.template.cache_args.copy()
-            tmpl_kw.update(kw)
-        elif defname in self._def_regions:
-            tmpl_kw = self._def_regions[defname]
-        else:
-            tmpl_kw = self.template.cache_args.copy()
-            tmpl_kw.update(kw)
-            self._def_regions[defname] = tmpl_kw
-        if context and self.impl.pass_context:
-            tmpl_kw = tmpl_kw.copy()
-            tmpl_kw.setdefault("context", context)
-        return tmpl_kw
+        pass
 
 
 class CacheImpl:

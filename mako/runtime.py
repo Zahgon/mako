@@ -43,13 +43,7 @@ class Context:
         self.caller_stack = self._data["caller"] = CallerStack()
 
     def _set_with_template(self, t):
-        self._with_template = t
-        illegal_names = t.reserved_names.intersection(self._data)
-        if illegal_names:
-            raise exceptions.NameConflictError(
-                "Reserved words passed to render(): %s"
-                % ", ".join(illegal_names)
-            )
+        pass
 
     @property
     def lookup(self):
@@ -57,7 +51,7 @@ class Context:
         with this :class:`.Context`.
 
         """
-        return self._with_template.lookup
+        pass
 
     @property
     def kwargs(self):
@@ -79,24 +73,21 @@ class Context:
             ${next.body(**context.kwargs)}
 
         """
-        return self._kwargs.copy()
+        pass
 
     def push_caller(self, caller):
         """Push a ``caller`` callable onto the callstack for
         this :class:`.Context`."""
-
-        self.caller_stack.append(caller)
+        pass
 
     def pop_caller(self):
         """Pop a ``caller`` callable onto the callstack for this
         :class:`.Context`."""
-
-        del self.caller_stack[-1]
+        pass
 
     def keys(self):
         """Return a list of all names established in this :class:`.Context`."""
-
-        return list(self._data.keys())
+        pass
 
     def __getitem__(self, key):
         if key in self._data:
@@ -107,56 +98,38 @@ class Context:
     def _push_writer(self):
         """push a capturing buffer onto this Context and return
         the new writer function."""
-
-        buf = util.FastEncodingBuffer()
-        self._buffer_stack.append(buf)
-        return buf.write
+        pass
 
     def _pop_buffer_and_writer(self):
         """pop the most recent capturing buffer from this Context
         and return the current writer after the pop.
 
         """
-
-        buf = self._buffer_stack.pop()
-        return buf, self._buffer_stack[-1].write
+        pass
 
     def _push_buffer(self):
         """push a capturing buffer onto this Context."""
-
-        self._push_writer()
+        pass
 
     def _pop_buffer(self):
         """pop the most recent capturing buffer from this Context."""
-
-        return self._buffer_stack.pop()
+        pass
 
     def get(self, key, default=None):
         """Return a value from this :class:`.Context`."""
-
-        return self._data.get(key, builtins.__dict__.get(key, default))
+        pass
 
     def write(self, string):
         """Write a string to this :class:`.Context` object's
         underlying output buffer."""
-
-        self._buffer_stack[-1].write(string)
+        pass
 
     def writer(self):
         """Return the current writer function."""
-
-        return self._buffer_stack[-1].write
+        pass
 
     def _copy(self):
-        c = Context.__new__(Context)
-        c._buffer_stack = self._buffer_stack
-        c._data = self._data.copy()
-        c._kwargs = self._kwargs
-        c._with_template = self._with_template
-        c._outputting_as_unicode = self._outputting_as_unicode
-        c.namespaces = self.namespaces
-        c.caller_stack = self.caller_stack
-        return c
+        pass
 
     def _locals(self, d):
         """Create a new :class:`.Context` with a copy of this
@@ -168,23 +141,12 @@ class Context:
 
 
         """
-
-        if not d:
-            return self
-        c = self._copy()
-        c._data.update(d)
-        return c
+        pass
 
     def _clean_inheritance_tokens(self):
         """create a new copy of this :class:`.Context`. with
         tokens related to inheritance state removed."""
-
-        c = self._copy()
-        x = c._data
-        x.pop("self", None)
-        x.pop("parent", None)
-        x.pop("next", None)
-        return c
+        pass
 
 
 class CallerStack(list):
@@ -200,19 +162,16 @@ class CallerStack(list):
     def _get_caller(self):
         # this method can be removed once
         # codegen MAGIC_NUMBER moves past 7
-        return self[-1]
+        pass
 
     def __getattr__(self, key):
         return getattr(self._get_caller(), key)
 
     def _push_frame(self):
-        frame = self.nextcaller or None
-        self.append(frame)
-        self.nextcaller = None
-        return frame
+        pass
 
     def _pop_frame(self):
-        self.nextcaller = self.pop()
+        pass
 
 
 class Undefined:
@@ -247,28 +206,20 @@ class LoopStack:
         self.stack = []
 
     def _enter(self, iterable):
-        self._push(iterable)
-        return self._top
+        pass
 
     def _exit(self):
-        self._pop()
-        return self._top
+        pass
 
     @property
     def _top(self):
-        if self.stack:
-            return self.stack[-1]
-        else:
-            return self
+        pass
 
     def _pop(self):
-        return self.stack.pop()
+        pass
 
     def _push(self, iterable):
-        new = LoopContext(iterable)
-        if self.stack:
-            new.parent = self.stack[-1]
-        return self.stack.append(new)
+        pass
 
     def __getattr__(self, key):
         raise exceptions.RuntimeException("No loop context is established")
@@ -316,29 +267,27 @@ class LoopContext:
 
     @property
     def reverse_index(self):
-        return len(self) - self.index - 1
+        pass
 
     @property
     def first(self):
-        return self.index == 0
+        pass
 
     @property
     def last(self):
-        return self.index == len(self) - 1
+        pass
 
     @property
     def even(self):
-        return not self.odd
+        pass
 
     @property
     def odd(self):
-        return bool(self.index % 2)
+        pass
 
     def cycle(self, *values):
         """Cycle through values as the loop progresses."""
-        if not values:
-            raise ValueError("You must provide values to cycle through")
-        return values[self.index % len(values)]
+        pass
 
 
 class _NSAttr:
@@ -451,7 +400,7 @@ class Namespace:
             :ref:`namespace_attr_for_includes`
 
         """
-        return _NSAttr(self)
+        pass
 
     def get_namespace(self, uri):
         """Return a :class:`.Namespace` corresponding to the given ``uri``.
@@ -473,17 +422,7 @@ class Namespace:
         namespace.
 
         """
-        key = (self, uri)
-        if key in self.context.namespaces:
-            return self.context.namespaces[key]
-        ns = TemplateNamespace(
-            uri,
-            self.context._copy(),
-            templateuri=uri,
-            calling_uri=self._templateuri,
-        )
-        self.context.namespaces[key] = ns
-        return ns
+        pass
 
     def get_template(self, uri):
         """Return a :class:`.Template` from the given ``uri``.
@@ -492,7 +431,7 @@ class Namespace:
         :class:`.Namespace` object's :class:`.Template`.
 
         """
-        return _lookup_template(self.context, uri, self._templateuri)
+        pass
 
     def get_cached(self, key, **kwargs):
         """Return a value from the :class:`.Cache` referenced by this
@@ -505,8 +444,7 @@ class Namespace:
         by ``<%page>``.
 
         """
-
-        return self.cache.get(key, **kwargs)
+        pass
 
     @property
     def cache(self):
@@ -515,25 +453,17 @@ class Namespace:
         :class:`.Template`.
 
         """
-        return self.template.cache
+        pass
 
     def include_file(self, uri, **kwargs):
         """Include a file at the given ``uri``."""
-
-        _include_file(self.context, uri, self._templateuri, **kwargs)
+        pass
 
     def _populate(self, d, l):
-        for ident in l:
-            if ident == "*":
-                for k, v in self._get_star():
-                    d[k] = v
-            else:
-                d[ident] = getattr(self, ident)
+        pass
 
     def _get_star(self):
-        if self.callables:
-            for key in self.callables:
-                yield (key, self.callables[key])
+        pass
 
     def __getattr__(self, key):
         if key in self.callables:
@@ -591,14 +521,14 @@ class TemplateNamespace(Namespace):
         i.e. the generated module for the template.
 
         """
-        return self.template.module
+        pass
 
     @property
     def filename(self):
         """The path of the filesystem file used for this
         :class:`.Namespace`'s module or template.
         """
-        return self.template.filename
+        pass
 
     @property
     def uri(self):
@@ -609,19 +539,10 @@ class TemplateNamespace(Namespace):
         This is the equivalent of :attr:`.Template.uri`.
 
         """
-        return self.template.uri
+        pass
 
     def _get_star(self):
-        if self.callables:
-            for key in self.callables:
-                yield (key, self.callables[key])
-
-        def get(key):
-            callable_ = self.template._get_def_callable(key)
-            return functools.partial(callable_, self.context)
-
-        for k in self.template.module._exports:
-            yield (k, get(k))
+        pass
 
     def __getattr__(self, key):
         if key in self.callables:
@@ -669,17 +590,10 @@ class ModuleNamespace(Namespace):
         """The path of the filesystem file used for this
         :class:`.Namespace`'s module or template.
         """
-        return self.module.__file__
+        pass
 
     def _get_star(self):
-        if self.callables:
-            for key in self.callables:
-                yield (key, self.callables[key])
-        for key in dir(self.module):
-            if key[0] != "_":
-                callable_ = getattr(self.module, key)
-                if callable(callable_):
-                    yield key, functools.partial(callable_, self.context)
+        pass
 
     def __getattr__(self, key):
         if key in self.callables:
@@ -704,15 +618,7 @@ def supports_caller(func):
     See the example in :ref:`namespaces_python_modules`.
 
     """
-
-    def wrap_stackframe(context, *args, **kwargs):
-        context.caller_stack._push_frame()
-        try:
-            return func(context, *args, **kwargs)
-        finally:
-            context.caller_stack._pop_frame()
-
-    return wrap_stackframe
+    pass
 
 
 def capture(context, callable_, *args, **kwargs):
@@ -722,195 +628,54 @@ def capture(context, callable_, *args, **kwargs):
     See the example in :ref:`namespaces_python_modules`.
 
     """
-
-    if not callable(callable_):
-        raise exceptions.RuntimeException(
-            "capture() function expects a callable as "
-            "its argument (i.e. capture(func, *args, **kwargs))"
-        )
-    context._push_buffer()
-    try:
-        callable_(*args, **kwargs)
-    finally:
-        buf = context._pop_buffer()
-    return buf.getvalue()
+    pass
 
 
 def _decorate_toplevel(fn):
-    def decorate_render(render_fn):
-        def go(context, *args, **kw):
-            def y(*args, **kw):
-                return render_fn(context, *args, **kw)
-
-            try:
-                y.__name__ = render_fn.__name__[7:]
-            except TypeError:
-                # < Python 2.4
-                pass
-            return fn(y)(context, *args, **kw)
-
-        return go
-
-    return decorate_render
+    pass
 
 
 def _decorate_inline(context, fn):
-    def decorate_render(render_fn):
-        dec = fn(render_fn)
-
-        def go(*args, **kw):
-            return dec(context, *args, **kw)
-
-        return go
-
-    return decorate_render
+    pass
 
 
 def _include_file(context, uri, calling_uri, **kwargs):
     """locate the template from the given uri and include it in
     the current output."""
-
-    template = _lookup_template(context, uri, calling_uri)
-    callable_, ctx = _populate_self_namespace(
-        context._clean_inheritance_tokens(), template
-    )
-    kwargs = _kwargs_for_include(callable_, context._data, **kwargs)
-    if template.include_error_handler:
-        try:
-            callable_(ctx, **kwargs)
-        except Exception:
-            result = template.include_error_handler(ctx, compat.exception_as())
-            if not result:
-                raise
-    else:
-        callable_(ctx, **kwargs)
+    pass
 
 
 def _inherit_from(context, uri, calling_uri):
     """called by the _inherit method in template modules to set
     up the inheritance chain at the start of a template's
     execution."""
-
-    if uri is None:
-        return None
-    template = _lookup_template(context, uri, calling_uri)
-    self_ns = context["self"]
-    ih = self_ns
-    while ih.inherits is not None:
-        ih = ih.inherits
-    lclcontext = context._locals({"next": ih})
-    ih.inherits = TemplateNamespace(
-        "self:%s" % template.uri,
-        lclcontext,
-        template=template,
-        populate_self=False,
-    )
-    context._data["parent"] = lclcontext._data["local"] = ih.inherits
-    callable_ = getattr(template.module, "_mako_inherit", None)
-    if callable_ is not None:
-        ret = callable_(template, lclcontext)
-        if ret:
-            return ret
-
-    gen_ns = getattr(template.module, "_mako_generate_namespaces", None)
-    if gen_ns is not None:
-        gen_ns(context)
-    return (template.callable_, lclcontext)
+    pass
 
 
 def _lookup_template(context, uri, relativeto):
-    lookup = context._with_template.lookup
-    if lookup is None:
-        raise exceptions.TemplateLookupException(
-            "Template '%s' has no TemplateLookup associated"
-            % context._with_template.uri
-        )
-    uri = lookup.adjust_uri(uri, relativeto)
-    try:
-        return lookup.get_template(uri)
-    except exceptions.TopLevelLookupException as e:
-        raise exceptions.TemplateLookupException(
-            str(compat.exception_as())
-        ) from e
+    pass
 
 
 def _populate_self_namespace(context, template, self_ns=None):
-    if self_ns is None:
-        self_ns = TemplateNamespace(
-            "self:%s" % template.uri,
-            context,
-            template=template,
-            populate_self=False,
-        )
-    context._data["self"] = context._data["local"] = self_ns
-    if hasattr(template.module, "_mako_inherit"):
-        ret = template.module._mako_inherit(template, context)
-        if ret:
-            return ret
-    return (template.callable_, context)
+    pass
 
 
 def _render(template, callable_, args, data, as_unicode=False):
     """create a Context and return the string
     output of the given template and template callable."""
-
-    if as_unicode:
-        buf = util.FastEncodingBuffer()
-    else:
-        buf = util.FastEncodingBuffer(
-            encoding=template.output_encoding, errors=template.encoding_errors
-        )
-    context = Context(buf, **data)
-    context._outputting_as_unicode = as_unicode
-    context._set_with_template(template)
-
-    _render_context(
-        template,
-        callable_,
-        context,
-        *args,
-        **_kwargs_for_callable(callable_, data),
-    )
-    return context._pop_buffer().getvalue()
+    pass
 
 
 def _kwargs_for_callable(callable_, data):
-    argspec = compat.inspect_getargspec(callable_)
-    # for normal pages, **pageargs is usually present
-    if argspec[2]:
-        return data
-
-    # for rendering defs from the top level, figure out the args
-    namedargs = argspec[0] + [v for v in argspec[1:3] if v is not None]
-    kwargs = {}
-    for arg in namedargs:
-        if arg != "context" and arg in data and arg not in kwargs:
-            kwargs[arg] = data[arg]
-    return kwargs
+    pass
 
 
 def _kwargs_for_include(callable_, data, **kwargs):
-    argspec = compat.inspect_getargspec(callable_)
-    namedargs = argspec[0] + [v for v in argspec[1:3] if v is not None]
-    for arg in namedargs:
-        if arg != "context" and arg in data and arg not in kwargs:
-            kwargs[arg] = data[arg]
-    return kwargs
+    pass
 
 
 def _render_context(tmpl, callable_, context, *args, **kwargs):
-    import mako.template as template
-
-    # create polymorphic 'self' namespace for this
-    # template with possibly updated context
-    if not isinstance(tmpl, template.DefTemplate):
-        # if main render method, call from the base of the inheritance stack
-        inherit, lclcontext = _populate_self_namespace(context, tmpl)
-        _exec_template(inherit, lclcontext, args=args, kwargs=kwargs)
-    else:
-        # otherwise, call the actual rendering method specified
-        inherit, lclcontext = _populate_self_namespace(context, tmpl.parent)
-        _exec_template(callable_, context, args=args, kwargs=kwargs)
+    pass
 
 
 def _exec_template(callable_, context, args=None, kwargs=None):
@@ -921,41 +686,8 @@ def _exec_template(callable_, context, args=None, kwargs=None):
     the error handling options specified on that Template will
     be interpreted here.
     """
-    template = context._with_template
-    if template is not None and (
-        template.format_exceptions or template.error_handler
-    ):
-        try:
-            callable_(context, *args, **kwargs)
-        except Exception:
-            _render_error(template, context, compat.exception_as())
-        except:
-            e = sys.exc_info()[0]
-            _render_error(template, context, e)
-    else:
-        callable_(context, *args, **kwargs)
+    pass
 
 
 def _render_error(template, context, error):
-    if template.error_handler:
-        result = template.error_handler(context, error)
-        if not result:
-            tp, value, tb = sys.exc_info()
-            if value and tb:
-                raise value.with_traceback(tb)
-            else:
-                raise error
-    else:
-        error_template = exceptions.html_error_template()
-        if context._outputting_as_unicode:
-            context._buffer_stack[:] = [util.FastEncodingBuffer()]
-        else:
-            context._buffer_stack[:] = [
-                util.FastEncodingBuffer(
-                    error_template.output_encoding,
-                    error_template.encoding_errors,
-                )
-            ]
-
-        context._set_with_template(error_template)
-        error_template.render_context(context, error=error)
+    pass

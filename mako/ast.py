@@ -136,58 +136,11 @@ class FunctionDecl:
         set `as_call` to true to build arguments to be passed to the function
         instead (assuming locals with the same names as the arguments exist).
         """
-
-        namedecls = []
-
-        # Build in reverse order, since defaults and slurpy args come last
-        argnames = self.argnames[::-1]
-        kwargnames = self.kwargnames[::-1]
-        defaults = self.defaults[::-1]
-        kwdefaults = self.kwdefaults[::-1]
-
-        # Named arguments
-        if self.kwargs:
-            namedecls.append("**" + kwargnames.pop(0))
-
-        for name in kwargnames:
-            # Keyword-only arguments must always be used by name, so even if
-            # this is a call, print out `foo=foo`
-            if as_call:
-                namedecls.append("%s=%s" % (name, name))
-            elif kwdefaults:
-                default = kwdefaults.pop(0)
-                if default is None:
-                    # The AST always gives kwargs a default, since you can do
-                    # `def foo(*, a=1, b, c=3)`
-                    namedecls.append(name)
-                else:
-                    namedecls.append(
-                        "%s=%s"
-                        % (name, pyparser.ExpressionGenerator(default).value())
-                    )
-            else:
-                namedecls.append(name)
-
-        # Positional arguments
-        if self.varargs:
-            namedecls.append("*" + argnames.pop(0))
-
-        for name in argnames:
-            if as_call or not defaults:
-                namedecls.append(name)
-            else:
-                default = defaults.pop(0)
-                namedecls.append(
-                    "%s=%s"
-                    % (name, pyparser.ExpressionGenerator(default).value())
-                )
-
-        namedecls.reverse()
-        return namedecls
+        pass
 
     @property
     def allargnames(self):
-        return tuple(self.argnames) + tuple(self.kwargnames)
+        pass
 
 
 class FunctionArgs(FunctionDecl):

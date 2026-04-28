@@ -33,25 +33,4 @@ class LinguaMakoExtractor(Extractor, MessageExtractor):
             yield from self.process_file(file_)
 
     def process_python(self, code, code_lineno, translator_strings):
-        source = code.getvalue().strip()
-        if source.endswith(":"):
-            if source in ("try:", "else:") or source.startswith("except"):
-                source = ""  # Ignore try/except and else
-            elif source.startswith("elif"):
-                source = source[2:]  # Replace "elif" with "if"
-            source += "pass"
-        code = io.StringIO(source)
-        for msg in self.python_extractor(
-            self.filename, self.options, code, code_lineno - 1
-        ):
-            if translator_strings:
-                msg = Message(
-                    msg.msgctxt,
-                    msg.msgid,
-                    msg.msgid_plural,
-                    msg.flags,
-                    " ".join(translator_strings + [msg.comment]),
-                    msg.tcomment,
-                    msg.location,
-                )
-            yield msg
+        pass

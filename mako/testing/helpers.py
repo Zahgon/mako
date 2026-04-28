@@ -8,19 +8,15 @@ from unittest import mock
 
 
 def flatten_result(result):
-    return re.sub(r"[\s\r\n]+", " ", result).strip()
+    pass
 
 
 def result_lines(result):
-    return [
-        x.strip()
-        for x in re.split(r"\r?\n", re.sub(r" +", " ", result))
-        if x.strip() != ""
-    ]
+    pass
 
 
 def result_raw_lines(result):
-    return [x for x in re.split(r"\r?\n", result) if x.strip() != ""]
+    pass
 
 
 def make_path(
@@ -28,42 +24,22 @@ def make_path(
     make_absolute: bool = True,
     check_exists: bool = False,
 ) -> Path:
-    path = Path(filespec)
-    if make_absolute:
-        path = path.resolve(strict=check_exists)
-    if check_exists and (not path.exists()):
-        raise FileNotFoundError(f"No file or directory at {filespec}")
-    return path
+    pass
 
 
 def _unlink_path(path, missing_ok=False):
     # Replicate 3.8+ functionality in 3.7
-    cm = contextlib.nullcontext()
-    if missing_ok:
-        cm = contextlib.suppress(FileNotFoundError)
-
-    with cm:
-        path.unlink()
+    pass
 
 
 def replace_file_with_dir(pathspec):
-    path = pathlib.Path(pathspec)
-    _unlink_path(path, missing_ok=True)
-    path.mkdir(exist_ok=True)
-    return path
+    pass
 
 
 def file_with_template_code(filespec):
-    with open(filespec, "w") as f:
-        f.write("""
-i am an artificial template just for you
-""")
-    return filespec
+    pass
 
 
 @contextlib.contextmanager
 def rewind_compile_time(hours=1):
-    rewound = time.time() - (hours * 3_600)
-    with mock.patch("mako.codegen.time") as codegen_time:
-        codegen_time.time.return_value = rewound
-        yield
+    pass

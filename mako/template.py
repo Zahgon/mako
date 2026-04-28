@@ -334,10 +334,7 @@ class Template:
 
     @util.memoized_property
     def reserved_names(self):
-        if self.enable_loop:
-            return codegen.RESERVED_NAMES
-        else:
-            return codegen.RESERVED_NAMES.difference(["loop"])
+        pass
 
     def _setup_cache_args(
         self,
@@ -348,74 +345,36 @@ class Template:
         cache_dir,
         cache_url,
     ):
-        self.cache_impl = cache_impl
-        self.cache_enabled = cache_enabled
-        self.cache_args = cache_args or {}
-        # transfer deprecated cache_* args
-        if cache_type:
-            self.cache_args["type"] = cache_type
-        if cache_dir:
-            self.cache_args["dir"] = cache_dir
-        if cache_url:
-            self.cache_args["url"] = cache_url
+        pass
 
     def _compile_from_file(self, path, filename):
-        if path is not None:
-            util.verify_directory(os.path.dirname(path))
-            filemtime = os.stat(filename)[stat.ST_MTIME]
-            if (
-                not os.path.exists(path)
-                or os.stat(path)[stat.ST_MTIME] < filemtime
-            ):
-                data = util.read_file(filename)
-                _compile_module_file(
-                    self, data, filename, path, self.module_writer
-                )
-            module = compat.load_module(self.module_id, path)
-            if module._magic_number != codegen.MAGIC_NUMBER:
-                data = util.read_file(filename)
-                _compile_module_file(
-                    self, data, filename, path, self.module_writer
-                )
-                module = compat.load_module(self.module_id, path)
-            ModuleInfo(module, path, self, filename, None, None, None)
-        else:
-            # template filename and no module directory, compile code
-            # in memory
-            data = util.read_file(filename)
-            code, module = _compile_text(self, data, filename)
-            self._source = None
-            self._code = code
-            ModuleInfo(module, None, self, filename, code, None, None)
-        return module
+        pass
 
     @property
     def source(self):
         """Return the template source code for this :class:`.Template`."""
-
-        return _get_module_info_from_callable(self.callable_).source
+        pass
 
     @property
     def code(self):
         """Return the module source code for this :class:`.Template`."""
-
-        return _get_module_info_from_callable(self.callable_).code
+        pass
 
     @util.memoized_property
     def cache(self):
-        return cache.Cache(self)
+        pass
 
     @property
     def cache_dir(self):
-        return self.cache_args["dir"]
+        pass
 
     @property
     def cache_url(self):
-        return self.cache_args["url"]
+        pass
 
     @property
     def cache_type(self):
-        return self.cache_args["type"]
+        pass
 
     def render(self, *args, **data):
         """Render the output of this template as a string.
@@ -429,14 +388,11 @@ class Template:
         pulled from the given ``*args``, ``**data`` members.
 
         """
-        return runtime._render(self, self.callable_, args, data)
+        pass
 
     def render_unicode(self, *args, **data):
         """Render the output of this template as a unicode object."""
-
-        return runtime._render(
-            self, self.callable_, args, data, as_unicode=True
-        )
+        pass
 
     def render_context(self, context, *args, **kwargs):
         """Render this :class:`.Template` with the given context.
@@ -444,17 +400,14 @@ class Template:
         The data is written to the context's buffer.
 
         """
-        if getattr(context, "_with_template", None) is None:
-            context._set_with_template(self)
-        runtime._render_context(self, self.callable_, context, *args, **kwargs)
+        pass
 
     def has_def(self, name):
-        return hasattr(self.module, "render_%s" % name)
+        pass
 
     def get_def(self, name):
         """Return a def of this template as a :class:`.DefTemplate`."""
-
-        return DefTemplate(self, getattr(self.module, "render_%s" % name))
+        pass
 
     def list_defs(self):
         """return a list of defs in the template.
@@ -462,14 +415,14 @@ class Template:
         .. versionadded:: 1.0.4
 
         """
-        return [i[7:] for i in dir(self.module) if i[:7] == "render_"]
+        pass
 
     def _get_def_callable(self, name):
-        return getattr(self.module, "render_%s" % name)
+        pass
 
     @property
     def last_modified(self):
-        return self.module._modified_time
+        pass
 
 
 class ModuleTemplate(Template):
@@ -561,7 +514,7 @@ class DefTemplate(Template):
         self.lookup = parent.lookup
 
     def get_def(self, name):
-        return self.parent.get_def(name)
+        pass
 
 
 class ModuleInfo:
@@ -595,112 +548,32 @@ class ModuleInfo:
 
     @classmethod
     def get_module_source_metadata(cls, module_source, full_line_map=False):
-        source_map = re.search(
-            r"__M_BEGIN_METADATA(.+?)__M_END_METADATA", module_source, re.S
-        ).group(1)
-        source_map = json.loads(source_map)
-        source_map["line_map"] = {
-            int(k): int(v) for k, v in source_map["line_map"].items()
-        }
-        if full_line_map:
-            f_line_map = source_map["full_line_map"] = []
-            line_map = source_map["line_map"]
-
-            curr_templ_line = 1
-            for mod_line in range(1, max(line_map)):
-                if mod_line in line_map:
-                    curr_templ_line = line_map[mod_line]
-                f_line_map.append(curr_templ_line)
-        return source_map
+        pass
 
     @property
     def code(self):
-        if self.module_source is not None:
-            return self.module_source
-        else:
-            return util.read_python_file(self.module_filename)
+        pass
 
     @property
     def source(self):
-        if self.template_source is None:
-            data = util.read_file(self.template_filename)
-            if self.module._source_encoding:
-                return data.decode(self.module._source_encoding)
-            else:
-                return data
-
-        elif self.module._source_encoding and not isinstance(
-            self.template_source, str
-        ):
-            return self.template_source.decode(self.module._source_encoding)
-        else:
-            return self.template_source
+        pass
 
 
 def _compile(template, text, filename, generate_magic_comment):
-    lexer = template.lexer_cls(
-        text,
-        filename,
-        input_encoding=template.input_encoding,
-        preprocessor=template.preprocessor,
-    )
-    node = lexer.parse()
-    source = codegen.compile(
-        node,
-        template.uri,
-        filename,
-        default_filters=template.default_filters,
-        buffer_filters=template.buffer_filters,
-        imports=template.imports,
-        future_imports=template.future_imports,
-        source_encoding=lexer.encoding,
-        generate_magic_comment=generate_magic_comment,
-        strict_undefined=template.strict_undefined,
-        enable_loop=template.enable_loop,
-        reserved_names=template.reserved_names,
-    )
-    return source, lexer
+    pass
 
 
 def _compile_text(template, text, filename):
-    identifier = template.module_id
-    source, lexer = _compile(
-        template, text, filename, generate_magic_comment=False
-    )
-
-    cid = identifier
-    module = types.ModuleType(cid)
-    code = compile(source, cid, "exec")
-
-    # this exec() works for 2.4->3.3.
-    exec(code, module.__dict__, module.__dict__)
-    return (source, module)
+    pass
 
 
 def _compile_module_file(template, text, filename, outputpath, module_writer):
-    source, lexer = _compile(
-        template, text, filename, generate_magic_comment=True
-    )
-
-    if isinstance(source, str):
-        source = source.encode(lexer.encoding or "ascii")
-
-    if module_writer:
-        module_writer(source, outputpath)
-    else:
-        # make tempfiles in the same location as the ultimate
-        # location.   this ensures they're on the same filesystem,
-        # avoiding synchronization issues.
-        dest, name = tempfile.mkstemp(dir=os.path.dirname(outputpath))
-
-        os.write(dest, source)
-        os.close(dest)
-        shutil.move(name, outputpath)
+    pass
 
 
 def _get_module_info_from_callable(callable_):
-    return _get_module_info(callable_.__globals__["__name__"])
+    pass
 
 
 def _get_module_info(filename):
-    return ModuleInfo._modules[filename]
+    pass
